@@ -35,6 +35,11 @@ const PAGE_META: Record<string, PageMeta> = {
     description: 'Rekapitulasi terintegrasi kontrak, invoice, dan DO',
     breadcrumb: 'Laporan',
   },
+  '/persetujuan': {
+    title: 'Persetujuan Claude',
+    description: 'Periksa dan setujui perubahan data dari Claude',
+    breadcrumb: 'Persetujuan Claude',
+  },
   '/tren-harga': {
     title: 'Tren Harga',
     description: 'Grafik harga satuan bulanan per komoditi dan material',
@@ -108,5 +113,6 @@ const PAGE_META: Record<string, PageMeta> = {
 }
 
 export function getPageMeta(pathname: string): PageMeta {
+  if (pathname.startsWith('/persetujuan/')) return PAGE_META['/persetujuan']
   return PAGE_META[pathname] ?? { title: 'Dashboard', breadcrumb: 'Beranda' }
 }

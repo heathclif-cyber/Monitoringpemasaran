@@ -33,7 +33,8 @@ export default function LoginPage() {
     try {
       const res = await client.post<{ access_token: string; user: User }>('/api/auth/login', values)
       setAuth(res.access_token, res.user)
-      navigate('/', { replace: true })
+      const dari = new URLSearchParams(window.location.search).get('dari') ?? ''
+      navigate(dari.startsWith('/persetujuan') ? dari : '/', { replace: true })
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Login gagal')
     }

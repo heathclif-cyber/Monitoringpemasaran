@@ -37,6 +37,8 @@ services:
       SECRET_KEY: ${SECRET_KEY:-change-me-office-local-secret}
       RUN_DB_MIGRATE: "true"
       PORT: "8000"
+      # Alamat https publik; mengaktifkan konektor Claude di /api/mcp (kosong = nonaktif).
+      PUBLIC_URL: ${PUBLIC_URL-https://pemasaranreg8.my.id}
       UPLOAD_DIR: /data/uploads
       SUPERMAN_STATE_PATH: /data/.superman_state.json
       SUPERMAN_JOBS_PATH: /data/superman_jobs.json

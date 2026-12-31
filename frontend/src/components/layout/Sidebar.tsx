@@ -20,6 +20,7 @@ import {
   Users,
   Wallet,
   LineChart,
+  ShieldCheck,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/appStore'
@@ -30,6 +31,8 @@ interface NavItemDef {
   label: string
   to?: string
   icon: React.ReactNode
+  /** Hanya admin dan staff */
+  editorOnly?: boolean
   children?: { label: string; to: string }[]
 }
 
@@ -70,6 +73,7 @@ const navGroups: NavGroupDef[] = [
       { label: 'Tren Harga', to: '/tren-harga', icon: <LineChart size={16} /> },
       { label: 'Monitoring Piutang', to: '/piutang', icon: <Wallet size={16} /> },
       { label: 'Input Bypass', to: '/bypass', icon: <Zap size={16} /> },
+      { label: 'Persetujuan Claude', to: '/persetujuan', icon: <ShieldCheck size={16} />, editorOnly: true },
       {
         label: 'Repository',
         icon: <Archive size={16} />,
@@ -209,6 +213,7 @@ export function Sidebar() {
   const mobileNavOpen = useAppStore((s) => s.mobileNavOpen)
   const closeMobileNav = useAppStore((s) => s.closeMobileNav)
   const isAdmin = useAuthStore((s) => s.isAdmin)
+  const canEdit = useAuthStore((s) => s.canEdit)
   const user = useAuthStore((s) => s.user)
   const compact = collapsed && !mobileNavOpen
   const sidebarWidth = collapsed ? '64px' : '224px'
@@ -266,7 +271,7 @@ export function Sidebar() {
                 <div className="mx-3 my-2 border-t border-white/10" />
               ) : null}
               <ul className="space-y-0.5">
-                {group.items.map((item) => {
+                {group.items.filter((item) => !item.editorOnly || canEdit()).map((item) => {
                   if (item.children) {
                     return (
                       <li key={item.label}>

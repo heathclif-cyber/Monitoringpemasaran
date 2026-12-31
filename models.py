@@ -318,3 +318,47 @@ class KontakPajak(Base):
     no_wa = Column(String, nullable=False)  # format internasional tanpa '+', mis. 6281234567890
     keterangan = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class McpKlien(Base):
+    """Aplikasi Claude yang mendaftar lewat OAuth (dynamic client registration)."""
+    __tablename__ = "mcp_klien"
+
+    client_id = Column(String, primary_key=True)
+    data = Column(JSON, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class McpToken(Base):
+    """Sesi login, kode, dan token OAuth konektor Claude. Nilai token hanya disimpan sebagai hash."""
+    __tablename__ = "mcp_token"
+
+    token_hash = Column(String, primary_key=True)
+    jenis = Column(String, nullable=False)  # login | code | access | refresh
+    client_id = Column(String, ForeignKey("mcp_klien.client_id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
+    grant_id = Column(String, nullable=True, index=True)
+    data = Column(JSON, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class McpUsulan(Base):
+    """Usulan perubahan data dari Claude. Baru tersimpan ke data transaksi setelah disetujui di aplikasi."""
+    __tablename__ = "mcp_usulan"
+
+    id = Column(String, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    pengusul = Column(String, nullable=False)
+    jenis = Column(String, nullable=False)
+    mode = Column(String, nullable=False)  # baru | koreksi
+    kunci = Column(String, nullable=True)
+    alasan = Column(String, nullable=False)
+    data = Column(JSON, nullable=False)
+    sebelum = Column(JSON, nullable=True)
+    sesudah = Column(JSON, nullable=False)
+    dampak = Column(JSON, nullable=False)
+    status = Column(String, nullable=False, default="menunggu", index=True)  # menunggu | disetujui | ditolak
+    diputuskan_oleh = Column(String, nullable=True)
+    diputuskan_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)

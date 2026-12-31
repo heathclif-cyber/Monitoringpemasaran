@@ -1231,3 +1231,25 @@ export interface HargaBulananResponse {
   series: HargaBulananSeries[]
   transaksi: HargaTransaksi[]
 }
+
+export type StatusUsulanClaude = 'menunggu' | 'disetujui' | 'ditolak' | 'kedaluwarsa'
+
+export type NilaiUsulan = string | number | boolean | null | undefined | Record<string, string | number | null>[]
+
+export interface UsulanClaude {
+  id: string
+  jenis: string
+  label: string
+  mode: 'baru' | 'koreksi'
+  nomor: string | null
+  alasan: string
+  pengusul: string
+  status: StatusUsulanClaude
+  perubahan: { kolom: string; sebelum: NilaiUsulan; sesudah: NilaiUsulan; diusulkan: boolean }[]
+  dampak_lain: string[]
+  peringatan: string[]
+  diputuskan_oleh: string | null
+  diputuskan_at: string | null
+  created_at: string
+  expires_at: string
+}

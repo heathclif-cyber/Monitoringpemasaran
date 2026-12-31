@@ -21,12 +21,17 @@ function getToken(): string | null {
   try { return localStorage.getItem('auth_token') } catch { return null }
 }
 
+/** Halaman login yang mengembalikan pengguna ke halaman persetujuan yang dibukanya dari Claude. */
+export function loginPath(pathname: string): string {
+  return pathname.startsWith('/persetujuan') ? `/login?dari=${encodeURIComponent(pathname)}` : '/login'
+}
+
 function handleUnauthorized() {
   try {
     localStorage.removeItem('auth_token')
     localStorage.removeItem('auth_user')
   } catch { /* ignore */ }
-  window.location.href = '/login'
+  window.location.href = loginPath(window.location.pathname)
 }
 
 function parseErrorDetail(body: { detail?: unknown }): { message: string; code?: string } {

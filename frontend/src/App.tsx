@@ -25,6 +25,7 @@ const TraceKontrak = lazy(() => import('@/pages/TraceKontrak'))
 const DocMonitorPage = lazy(() => import('@/pages/DocMonitorPage'))
 const UnitDocPage = lazy(() => import('@/pages/UnitDocPage'))
 const StokPage = lazy(() => import('@/pages/StokPage'))
+const PersetujuanPage = lazy(() => import('@/pages/PersetujuanPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
 
 export default function App() {
@@ -58,6 +59,9 @@ export default function App() {
             <Route path="/repo/pembayaran" element={<RepoPembayaran />} />
             <Route path="/repo/do" element={<RepoDO />} />
             <Route path="/kontrak-trace" element={<TraceKontrak />} />
+
+            <Route path="/persetujuan" element={<PersetujuanPage />} />
+            <Route path="/persetujuan/:id" element={<PersetujuanPage />} />
 
             {/* Admin only */}
             <Route element={<ProtectedRoute requireAdmin />}>

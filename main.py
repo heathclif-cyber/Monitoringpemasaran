@@ -29,6 +29,8 @@ from api.r_auth import router as auth_router
 from api.r_users import router as users_router
 from api.r_integrasi import router as integrasi_router
 from api.r_kontak_pajak import router as kontak_pajak_router
+from api.r_usulan_claude import router as usulan_claude_router
+from api.r_mcp import pasang_mcp
 from database import SessionLocal
 from services.auth import get_active_user_from_token
 
@@ -37,6 +39,9 @@ app = FastAPI(title="PTPN I - Sales Document Automation")
 
 _PUBLIC_API_PATHS = {"/api/auth/login"}
 _INTEGRATION_PREFIX = "/api/integrasi/"
+# Konektor Claude memakai token OAuth sendiri (services/mcp_oauth.py), bukan token sesi browser.
+_MCP_PATH = "/api/mcp"
+_OAUTH_PREFIX = "/api/oauth/"
 
 @app.middleware("http")
 async def api_access_control(request: Request, call_next):
@@ -48,6 +53,8 @@ async def api_access_control(request: Request, call_next):
     """
     path = request.url.path
     if request.method == "OPTIONS" or not path.startswith("/api/") or path in _PUBLIC_API_PATHS:
+        return await call_next(request)
+    if path == _MCP_PATH or path.startswith(_OAUTH_PREFIX):
         return await call_next(request)
 
     auth_header = request.headers.get("Authorization", "")
@@ -132,6 +139,8 @@ app.include_router(superman_router)
 app.include_router(piutang_router)
 app.include_router(tax_router)
 app.include_router(kontak_pajak_router)
+app.include_router(usulan_claude_router)
+pasang_mcp(app)
 
 
 # --- Root Page: serve React SPA or fallback to Jinja2 ---
@@ -149,7 +158,7 @@ def health_check():
 # --- SPA Fallback: serve React index.html for all non-API routes (must be LAST) ---
 @app.get("/{full_path:path}")
 async def spa_fallback(full_path: str):
-    if full_path.startswith("api/"):
+    if full_path.startswith(("api/", ".well-known/")):
         return JSONResponse(status_code=404, content={"detail": "Not found"})
     index_path = os.path.join(FRONTEND_DIR, "index.html")
     if os.path.isfile(index_path):
